@@ -1,0 +1,46 @@
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+{'recorrido': 0, 'uso': 'atlas', 'x_max': 3161, 'bandera': True, 'fotogramas': 1146} plantillas: 160
+{'recorrido': 1, 'uso': 'atlas', 'x_max': 3161, 'bandera': True, 'fotogramas': 1096} plantillas: 459
+{'recorrido': 2, 'uso': 'atlas', 'x_max': 3161, 'bandera': True, 'fotogramas': 1195} plantillas: 529
+{'recorrido': 3, 'uso': 'validación', 'x_max': 2466, 'bandera': False, 'fotogramas': 916} plantillas: 529
+{
+  "plantillas": 529,
+  "solidas": 109,
+  "conflictos_de_etiqueta": 2,
+  "observaciones": 634299,
+  "fotogramas_validacion": 152,
+  "recorridos": [
+    {
+      "recorrido": 0,
+      "uso": "atlas",
+      "x_max": 3161,
+      "bandera": true,
+      "fotogramas": 1146
+    },
+    {
+      "recorrido": 1,
+      "uso": "atlas",
+      "x_max": 3161,
+      "bandera": true,
+      "fotogramas": 1096
+    },
+    {
+      "recorrido": 2,
+      "uso": "atlas",
+      "x_max": 3161,
+      "bandera": true,
+      "fotogramas": 1195
+    },
+    {
+      "recorrido": 3,
+      "uso": "validación",
+      "x_max": 2466,
+      "bandera": false,
+      "fotogramas": 916
+    }
+  ],
+  "x_meta": 3161
+}

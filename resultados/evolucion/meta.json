@@ -1,0 +1,33 @@
+{
+  "generaciones": 15,
+  "poblacion": 24,
+  "episodios_por_individuo": 8,
+  "elite": 2,
+  "prob_mutacion": 0.09090909090909091,
+  "episodios_validacion": 40,
+  "semilla": 7,
+  "procesos": 6,
+  "pesos_condiciones": {
+    "estocastica": 0.75,
+    "salto4": 0.25
+  },
+  "episodios_totales": 3850,
+  "minutos": 67.2,
+  "cpu": "AMD Ryzen 5 4600H with Radeon Graphics",
+  "nucleos_logicos": 12,
+  "elegido": {
+    "t_enemigo": 15.51,
+    "alto_enemigo": 17.93,
+    "salto_enemigo": 20,
+    "t_hueco": 5.47,
+    "salto_hueco": 23,
+    "t_obstaculo": 29.91,
+    "salto_base": 19,
+    "salto_por_altura": 9,
+    "margen_aterrizaje": 42.76,
+    "paciencia": 16,
+    "correr": 0
+  },
+  "minutos_generaciones": 61.2,
+  "nota_tiempo": "Tiempo de cómputo. La laptop se apagó durante la generación 1 y la ejecución se reanudó desde el punto de control de la generación 2; la duración de la generación 1 se estima en 200 s (lo que tardó en una ejecución previa idéntica) y la validación en unos 6 min."
+}

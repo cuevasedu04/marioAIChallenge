@@ -1,0 +1,139 @@
+% ============================================================
+%            SECCIONES 1-7: PROBLEMA, ESTRATEGIA Y MÉTODO
+% ============================================================
+
+\section{Introducción y planteamiento del problema}
+
+Los videojuegos de plataformas son un banco de pruebas clásico para la inteligencia artificial: el agente debe percibir una escena que cambia en cada fotograma, anticipar el movimiento de los enemigos y coordinar en el tiempo acciones cuyo efecto no es inmediato, como un salto cuya altura depende de cuánto se mantiene presionado el botón. La competencia \textit{Mario AI} se basó precisamente en \textit{Super Mario Bros.} para comparar agentes basados en búsqueda, reglas, aprendizaje y evolución (Togelius et al., 2010).
+
+En este proyecto se desarrolló un agente autónomo para el Mundo 1-1 de \textit{Super Mario Bros.} (NES). El agente recibe solo el fotograma que ve un jugador, lo convierte en una representación simbólica, decide con una base de reglas y una máquina de estados, y devuelve una acción del control. Los parámetros de las reglas se ajustaron con un algoritmo genético. Durante la ejecución no hay intervención humana, no se lee ni se modifica la memoria del juego y no se reproduce ninguna secuencia fija de botones: cada acción depende de lo que el agente percibe en ese momento.
+
+\section{Objetivo y alcance}
+
+\textbf{Objetivo.} Diseñar, implementar y evaluar un agente que complete el Mundo 1-1 de forma autónoma y confiable, con una estrategia de inteligencia artificial justificada, y comparar experimentalmente dos configuraciones.
+
+\textbf{Alcance.} Un solo nivel (1-1), el espacio de acciones \texttt{SIMPLE\_MOVEMENT} y observaciones RGB de $240\times256$. Se evaluó la robustez ante perturbaciones (inicios aleatorios y acciones pegajosas) y la compatibilidad con un evaluador que repite cada acción cuatro fotogramas. Quedan fuera los demás niveles, el uso de la RAM durante el juego y el entrenamiento de redes neuronales profundas.
+
+\section{Formalización del problema}
+
+El problema es un proceso de decisión secuencial parcialmente observable: el estado completo del juego (RAM de la consola) no es visible y el agente infiere de la imagen lo que necesita. La Tabla~\ref{tab:formal} resume la formalización.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{L{3.5cm} L{11.2cm}}
+\toprule
+\textbf{Elemento} & \textbf{Definición} \\
+\midrule
+Objetivo & Tocar el asta de la bandera ($x \approx 3161$ px) con el menor número de fotogramas posible. \\
+Observación & Fotograma RGB $240\times256$ (lo que ve un jugador). \\
+Estado interno & Escena discreta: rejilla de $13\times17$ celdas de $16\times16$ px (vacía, sólida o \textit{sprite}), caja de Mario, cajas de enemigos, odometría (avance de la pantalla), memoria de celdas ya vistas, posición y velocidades previas, y el estado de la máquina de salto. \\
+Rasgos de decisión & En el suelo, $v_x$, $v_y$, distancia y altura del siguiente obstáculo, distancia al siguiente hueco, distancia, $\Delta y$ y tiempo hasta el contacto (TTC) del enemigo más próximo, y separación prevista al aterrizar. \\
+Acciones & 7 combinaciones de \texttt{SIMPLE\_MOVEMENT}; el agente usa derecha, derecha+A, derecha+B, derecha+A+B, izquierda y nada. \\
+Transición & Física del emulador (determinista); en la evaluación estocástica se agregan inicios aleatorios y acciones pegajosas. \\
+Riesgos & Goombas (también en pares), un Koopa, tres huecos, tubos de 2 a 4 tiles, escaleras y bloques que interrumpen el salto. \\
+Éxito / fracaso & Éxito: bandera. Fracaso: contacto lateral con un enemigo, caída a un hueco o límite de 5000 fotogramas. \\
+Selección de acciones & Reglas de producción priorizadas por una agenda; los umbrales y las duraciones de salto son parámetros optimizados con una función de aptitud. \\
+\bottomrule
+\end{tabular}
+\caption{Formalización del problema.}
+\label{tab:formal}
+\end{table}
+
+\section{Estrategia de inteligencia artificial seleccionada}
+
+Se eligió una \textbf{estrategia híbrida}: (1) un \textbf{sistema basado en conocimiento}, formado por una base de reglas de producción con agenda y una máquina de estados finitos para el salto; (2) un \textbf{algoritmo genético} que optimiza los once parámetros numéricos de esas reglas, y (3) una \textbf{percepción aprendida con supervisión automática}, un atlas de plantillas visuales etiquetado con el mapa de \textit{tiles} de la RAM solo durante el desarrollo.
+
+\textbf{Justificación.} El agente docente usa aprendizaje por refuerzo profundo (DQN), que suele requerir millones de pasos y GPU para el Mundo 1-1 (Mnih et al., 2015). El desarrollo se hizo en una laptop con CPU y 8~GB de RAM, por lo que se buscó una estrategia eficiente en muestras e interpretable. Las reglas codifican el conocimiento del dominio (saltar obstáculos, huecos y enemigos), mientras que el algoritmo genético resuelve lo que es difícil de fijar a mano: cuándo saltar y durante cuánto tiempo mantener el botón. La competencia original mostró que los agentes con modelos explícitos del entorno superaban a los que aprendían desde cero (Togelius et al., 2010). Además, una política de reglas es transparente: cada decisión se puede explicar y contar.
+
+\textbf{Limitaciones del método.} Las reglas son reactivas y solo miran unos 6~tiles hacia delante: no planifican secuencias de saltos. El conocimiento está escrito para este nivel (tubos, huecos, Goombas y Koopas), y el atlas visual solo reconoce las plantillas del Mundo 1-1.
+
+\section{Arquitectura del agente}
+
+\subsection{Percepción por plantillas}
+
+La NES dibuja el fondo con \textit{metatiles} de $16\times16$ alineados a la cuadrícula del nivel. Si se conoce la fase del desplazamiento horizontal ($x \bmod 16$), cada celda de la pantalla coincide píxel a píxel con una plantilla ya vista. La percepción calcula un hash de 64~bits de cada celda y lo busca en un \textbf{atlas de 529 plantillas} (109 sólidas). La fase es la que produce más coincidencias no uniformes en las tres filas inferiores; primero se prueban la fase anterior y las siguientes, porque la pantalla solo avanza unos píxeles por fotograma. Una celda que no está en el atlas contiene un \textit{sprite}: Mario se reconoce por sus colores rojo y café (la componente conexa más cercana a su posición anterior, para no confundirlo con el hongo) y las demás celdas \textit{sprite} se agrupan como enemigos. Los Goombas usan exactamente la paleta del suelo, así que el color por sí solo no basta: la coincidencia exacta con el fondo es lo que los separa.
+
+Con los cambios de fase se integra una \textbf{odometría visual} (cuánto ha avanzado la pantalla), que ubica cada celda en coordenadas del nivel. Con ella se mantiene una \textbf{memoria}: si Mario tapa una celda que antes se vio sólida, se conserva sólida. Esto resolvió un fallo real del primer prototipo: al pegarse a un tubo, Mario cubría la celda del tubo y el agente la interpretaba como un enemigo.
+
+El atlas se construyó con tres recorridos de un explorador de recolección de datos: búsqueda aleatoria con guardado y restauración del emulador, usada solo para generar datos. Cada celda se etiquetó con el mapa de \textit{metatiles} de la RAM y se descartaron las que tocaban \textit{sprites}. Hubo que modelar dos detalles de la NES: el fotograma se dibuja con el registro de desplazamiento previo al paso, y los \textit{sprites} aparecen una línea más abajo, por lo que el hash ignora la primera fila de cada celda. La Tabla~\ref{tab:percepcion} muestra la validación en 152 fotogramas de un cuarto recorrido que no participó en el atlas; la Figura~\ref{fig:percepcion} ilustra la escena percibida.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{L{8.2cm} C{3.2cm}}
+\toprule
+\textbf{Medida (frente a la RAM)} & \textbf{Resultado} \\
+\midrule
+Fase de desplazamiento correcta & 100\,\% \\
+Celdas sólidas/vacías correctas (27\,960 celdas) & 99.93\,\% \\
+Mario detectado / error horizontal medio & 99.3\,\% / 0.2 px \\
+Enemigos: sensibilidad / precisión & 92.4\,\% / 92.6\,\% \\
+Tiempo de percepción por fotograma (CPU) & 2.3 ms \\
+\bottomrule
+\end{tabular}
+\caption{Validación de la percepción en un recorrido independiente.}
+\label{tab:percepcion}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{percepcion.png}
+\caption{Fotograma original (izquierda) y escena percibida (derecha): celdas sólidas en azul, celdas con \textit{sprite} sombreadas, Mario en verde y enemigo en rojo.}
+\label{fig:percepcion}
+\end{figure}
+
+\subsection{Rasgos, reglas y máquina de estados}
+
+El \textbf{estimador} deduce de la escena y de su estado previo los rasgos de la Tabla~\ref{tab:formal}. Mario está \textit{en el suelo} si sus pies están justo sobre el borde de un \textit{tile} sólido y no sube. La velocidad de cada enemigo se estima asociando cajas entre fotogramas, y con ella se calcula el tiempo hasta el contacto, $\text{TTC} = d / \max(v_{\text{Mario}} - v_{\text{enemigo}}, 0.25)$. En el aire, un modelo de caída medido en el emulador (gravedad de $0.5$~px/fotograma$^2$ con velocidad terminal de 5~px/fotograma) predice dónde aterrizará Mario respecto al enemigo.
+
+La \textbf{base de reglas} (Tabla~\ref{tab:reglas}) se evalúa en cada observación. Todas las reglas cuya condición se cumple se \textit{activan}. El conflicto se resuelve con el \textbf{salto más alto} que exige alguna de ellas, de modo que un enemigo frente a un tubo no provoca un salto demasiado corto. Los umbrales se expresan en \textbf{fotogramas} y se convierten a distancia con la velocidad de Mario, así el mismo criterio sirve al caminar, al correr o con salto de fotogramas. La \textbf{máquina de salto} tiene tres estados: \textsc{suelo}, \textsc{impulso} (A presionado $n$ fotogramas; la altura del salto depende de $n$, de 27~px con $n=1$ a 65~px con $n=20$) y \textsc{aire} (A suelto, porque el juego exige soltarlo para volver a saltar).
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{L{2.2cm} L{7.0cm} L{4.6cm}}
+\toprule
+\textbf{Regla} & \textbf{Condición} & \textbf{Acción} \\
+\midrule
+enemigo & en el suelo, TTC $\le$ \param{t\_enemigo} y $|\Delta y| \le$ \param{alto\_enemigo} & saltar \param{salto\_enemigo} fotogramas \\
+hueco & en el suelo, borde a $\le$ \param{t\_hueco} fotogramas & saltar \param{salto\_hueco} \\
+obstáculo & en el suelo, obstáculo de altura $h$ a $\le$ \param{t\_obstaculo} fotogramas & saltar \param{salto\_base} + $h\cdot$\param{salto\_por\_altura} \\
+atasco & sin avanzar durante \param{paciencia} fotogramas & salto máximo \\
+frenar\_aire & en el aire, separación prevista al aterrizar $<$ \param{margen\_aterrizaje} & izquierda \\
+avanzar & ninguna de las anteriores & derecha (con B si \param{correr}) \\
+\bottomrule
+\end{tabular}
+\caption{Base de reglas. Los nombres en monoespaciado son los genes optimizados.}
+\label{tab:reglas}
+\end{table}
+
+{\sloppy La interfaz común (\texttt{competencia/\allowbreak agente\_competencia.py}) ofrece \texttt{crear\_agente()}, \texttt{reset()}, \texttt{act(obs)} y \texttt{close()}, y devuelve índices válidos de \texttt{SIMPLE\_MOVEMENT}. Si el evaluador repite cada acción $k$ fotogramas, basta con indicar \texttt{fotogramas\_por\_accion=k}.\par}
+
+\section{Procedimiento de desarrollo y optimización}
+
+\textbf{Desarrollo iterativo.} La base de reglas se construyó observando ejecuciones anotadas (fotogramas con la escena percibida y la regla activa superpuestas). Cada fallo se rastreó hasta su causa: la confusión de la piel de Mario con los bloques «?», el tubo tapado por Mario que se veía como enemigo, el ápice del salto confundido con estar en el suelo, la caja de Mario mezclada con el hongo, y el aterrizaje justo frente a un segundo par de Goombas, que llevó a la regla de frenado en el aire y a los umbrales basados en el TTC.
+
+\textbf{Configuración inicial.} Los once parámetros se fijaron a mano a partir de la física medida (Anexo~A): saltar enemigos a 16 fotogramas del contacto con 10 fotogramas de impulso, huecos a 4 fotogramas del borde con 20 de impulso, y caminar sin correr.
+
+\textbf{Algoritmo genético} (Goldberg, 1989). Cada individuo es el vector de los once genes, acotado a su intervalo. La población de 24 individuos incluye la configuración inicial y 23 aleatorios, y evoluciona durante 15 generaciones. Se usan selección por torneo ($k=3$), cruza BLX-$\alpha$ con $\alpha=0.5$ y probabilidad 0.9 (Eshelman y Schaffer, 1993), mutación gaussiana ($\sigma$ = 15\,\% del rango, probabilidad $1/11$ por gen) y elitismo de 2. La aptitud de un individuo es
+\begin{gather*}
+f = 0.75\, g(\text{estocástica}) + 0.25\, g(\text{salto 4}), \\
+g = \overline{\text{progreso}} + \overline{\text{completado}} + 0.5\,\overline{\text{completado}\cdot\left(1 - \tfrac{\text{fotogramas}}{5000}\right)},
+\end{gather*}
+promediada en 8 episodios estocásticos y 2 con salto de cuatro fotogramas. La función premia primero avanzar y terminar, y después hacerlo rápido. Todos los individuos de una generación comparten semillas (números aleatorios comunes) y las semillas cambian en cada generación, de modo que no se premia memorizar un escenario. Al final, los cinco mejores individuos se reevaluaron con 50 episodios de validación con semillas nuevas, y el mejor se tomó como \textbf{configuración optimizada}.
+
+\section{Diseño experimental}
+
+Las dos configuraciones se compararon bajo las mismas condiciones y con semillas que no se usaron ni en la optimización ni en la validación:
+
+\begin{itemize}[leftmargin=1.5cm, itemsep=1pt]
+  \item \textbf{Determinista:} inicio estándar sin perturbaciones; 3 repeticiones para comprobar la reproducibilidad.
+  \item \textbf{Estocástica} (100 episodios): de 0 a 30 fotogramas sin acción al inicio y \textbf{acciones pegajosas} con $p=0.25$, es decir, el entorno repite la acción anterior en lugar de la elegida (Machado et al., 2018).
+  \item \textbf{Salto de 4 fotogramas} (50 episodios): inicio aleatorio y cada acción se mantiene cuatro fotogramas, como en los evaluadores habituales de DQN.
+\end{itemize}
+
+Las métricas son la tasa de finalización con intervalo de Wilson al 95\,\%, el progreso horizontal máximo normalizado ($x/3161$), los fotogramas de los intentos exitosos, la causa y la zona de cada fallo, y la frecuencia de activación de cada regla. La posición, la bandera y la causa del fallo se obtienen del entorno y de la RAM solo para medir; el agente nunca las recibe. Las diferencias se probaron con la prueba exacta de Fisher (finalización) y la de Mann-Whitney (fotogramas). El límite es de 5000 fotogramas por intento. Todo se ejecutó en una laptop con AMD Ryzen~5 4600H (6 núcleos y 12 hilos), 8~GB de RAM y sin GPU, con Python~3.12, \texttt{gym-super-mario-bros}~7.4.0 y \texttt{nes-py}~8.2.1.

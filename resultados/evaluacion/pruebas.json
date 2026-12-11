@@ -1,0 +1,31 @@
+{
+  "estocástica": {
+    "tabla_exitos_fallos": [
+      [
+        80,
+        20
+      ],
+      [
+        89,
+        11
+      ]
+    ],
+    "fisher_p": 0.11702598164480715,
+    "progreso_mannwhitney_p": 0.08496567735183881,
+    "fotogramas_mannwhitney_p": 1.0511679107084976e-16
+  },
+  "salto de 4 fotogramas": {
+    "tabla_exitos_fallos": [
+      [
+        0,
+        50
+      ],
+      [
+        50,
+        0
+      ]
+    ],
+    "fisher_p": 1.9823306042836675e-29,
+    "progreso_mannwhitney_p": 6.782556153492808e-21
+  }
+}

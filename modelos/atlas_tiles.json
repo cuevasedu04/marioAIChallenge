@@ -1,0 +1,38 @@
+{
+  "plantillas": 529,
+  "solidas": 109,
+  "conflictos_de_etiqueta": 2,
+  "observaciones": 634299,
+  "fotogramas_validacion": 152,
+  "recorridos": [
+    {
+      "recorrido": 0,
+      "uso": "atlas",
+      "x_max": 3161,
+      "bandera": true,
+      "fotogramas": 1146
+    },
+    {
+      "recorrido": 1,
+      "uso": "atlas",
+      "x_max": 3161,
+      "bandera": true,
+      "fotogramas": 1096
+    },
+    {
+      "recorrido": 2,
+      "uso": "atlas",
+      "x_max": 3161,
+      "bandera": true,
+      "fotogramas": 1195
+    },
+    {
+      "recorrido": 3,
+      "uso": "validación",
+      "x_max": 2466,
+      "bandera": false,
+      "fotogramas": 916
+    }
+  ],
+  "x_meta": 3161
+}

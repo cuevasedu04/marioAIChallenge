@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+# Fotogramas de validación de la percepción (capturas del juego); se regeneran con
+# python -m herramientas.construir_atlas
+datos/
+# LaTeX
+docs/reporte/*.aux
+docs/reporte/*.log
+docs/reporte/*.out
+docs/reporte/*.toc
+docs/reporte/*.synctex.gz

@@ -1,0 +1,13 @@
+{
+  "t_enemigo": 16.0,
+  "alto_enemigo": 24.0,
+  "salto_enemigo": 10,
+  "t_hueco": 4.0,
+  "salto_hueco": 20,
+  "t_obstaculo": 8.0,
+  "salto_base": 2,
+  "salto_por_altura": 5,
+  "margen_aterrizaje": 16.0,
+  "paciencia": 24,
+  "correr": 0
+}

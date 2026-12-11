@@ -1,0 +1,54 @@
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+Reanudando en la generación 2
+gen  2  máx 2.132  media 1.062  completado(mejor) 0.88/1.00  fotogramas 1966  correr 0  (180 s)
+gen  3  máx 1.988  media 1.209  completado(mejor) 0.88/0.50  fotogramas 1348  correr 1  (200 s)
+gen  4  máx 2.302  media 1.391  completado(mejor) 1.00/1.00  fotogramas 1989  correr 0  (189 s)
+gen  5  máx 2.304  media 1.355  completado(mejor) 1.00/1.00  fotogramas 1965  correr 0  (213 s)
+gen  6  máx 2.170  media 1.551  completado(mejor) 0.88/1.00  fotogramas 1960  correr 0  (240 s)
+gen  7  máx 2.301  media 1.766  completado(mejor) 1.00/1.00  fotogramas 1997  correr 0  (253 s)
+gen  8  máx 2.306  media 1.593  completado(mejor) 1.00/1.00  fotogramas 1942  correr 0  (215 s)
+gen  9  máx 2.307  media 1.641  completado(mejor) 1.00/1.00  fotogramas 1933  correr 0  (228 s)
+gen 10  máx 2.305  media 1.812  completado(mejor) 1.00/1.00  fotogramas 1954  correr 0  (273 s)
+gen 11  máx 2.307  media 1.939  completado(mejor) 1.00/1.00  fotogramas 1941  correr 0  (337 s)
+gen 12  máx 2.306  media 1.780  completado(mejor) 1.00/1.00  fotogramas 1941  correr 0  (300 s)
+gen 13  máx 2.305  media 1.922  completado(mejor) 1.00/1.00  fotogramas 1954  correr 0  (329 s)
+gen 14  máx 2.307  media 2.081  completado(mejor) 1.00/1.00  fotogramas 1930  correr 0  (365 s)
+validación candidato 0: aptitud 2.206 completado 0.93 / salto4 1.00
+validación candidato 1: aptitud 2.205 completado 0.93 / salto4 1.00
+validación candidato 2: aptitud 2.176 completado 0.90 / salto4 1.00
+validación candidato 3: aptitud 2.173 completado 0.90 / salto4 1.00
+validación candidato 4: aptitud 2.025 completado 0.78 / salto4 1.00
+{
+  "generaciones": 15,
+  "poblacion": 24,
+  "episodios_por_individuo": 8,
+  "elite": 2,
+  "prob_mutacion": 0.09090909090909091,
+  "episodios_validacion": 40,
+  "semilla": 7,
+  "procesos": 6,
+  "pesos_condiciones": {
+    "estocastica": 0.75,
+    "salto4": 0.25
+  },
+  "episodios_totales": 3850,
+  "minutos": 969.6525815963745,
+  "cpu": "AMD Ryzen 5 4600H with Radeon Graphics",
+  "nucleos_logicos": 12,
+  "elegido": {
+    "t_enemigo": 15.51,
+    "alto_enemigo": 17.93,
+    "salto_enemigo": 20,
+    "t_hueco": 5.47,
+    "salto_hueco": 23,
+    "t_obstaculo": 29.91,
+    "salto_base": 19,
+    "salto_por_altura": 9,
+    "margen_aterrizaje": 42.76,
+    "paciencia": 16,
+    "correr": 0
+  }
+}

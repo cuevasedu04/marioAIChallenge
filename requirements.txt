@@ -1,0 +1,15 @@
+# Entorno: emulador NES y Mundo 1-1 (la ROM viene incluida en gym-super-mario-bros)
+gym-super-mario-bros==7.4.0
+nes-py==8.2.1
+gym==0.26.2
+numpy==1.26.4          # gym 0.26 y nes-py no son compatibles con NumPy 2
+pyglet==1.5.21         # ventana de la demostración (render_mode="human")
+# Agente y experimentos
+scipy==1.14.1
+pandas==2.2.3
+matplotlib==3.9.4
+pillow
+# Notebook
+jupyter
+nbconvert
+nbformat

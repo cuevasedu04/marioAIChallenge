@@ -1,0 +1,77 @@
+% ============================================================
+%            SECCIONES 8-10: RESULTADOS Y CONCLUSIONES
+% ============================================================
+
+\section{Resultados y comparación de configuraciones}
+
+\textbf{Proceso de optimización.} La evolución evaluó 360 individuos en 3\,850 episodios, con unos 67 minutos de cómputo en 6 procesos. La ejecución se interrumpió porque la laptop se apagó y se reanudó desde el punto de control de la generación 2, con resultados idénticos. La aptitud media de la población subió de 0.69 a 2.08 (Figura~\ref{fig:evolucion}). La del mejor individuo se estabilizó desde la generación 4 cerca de 2.30, que equivale a completar todos los episodios de la muestra. En validación, el candidato elegido completó el 92.5\,\% de los episodios estocásticos y el 100\,\% con salto de cuatro fotogramas.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{evolucion_aptitud.png}
+\caption{Evolución del algoritmo genético: aptitud (izquierda) y finalización en la condición estocástica (derecha). Cada punto gris es un individuo.}
+\label{fig:evolucion}
+\end{figure}
+
+La población convergió a una estrategia clara: \textbf{saltar antes y más alto}. La anticipación ante obstáculos pasó de 8 a 30 fotogramas, el impulso base de 2 a 19 fotogramas y el salto sobre enemigos de 10 a 20. Además, el agente \textbf{frena más en el aire} (margen de 16 a 43 px). El gen más influyente fue \param{correr} (correlación de $-0.55$ con la aptitud): correr acorta el recorrido, pero exige reaccionar antes de lo que permiten las reglas, y solo el 4\,\% de la última generación lo conservó.
+
+\textbf{Evaluación final.} La Tabla~\ref{tab:resultados} y la Figura~\ref{fig:comparacion} resumen la prueba con semillas no usadas antes.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{L{2.6cm} L{2.4cm} C{1.3cm} C{2.6cm} C{1.7cm} C{2.6cm}}
+\toprule
+\textbf{Condición} & \textbf{Configuración} & \textbf{Ep.} & \textbf{Finalización (IC 95\,\%)} & \textbf{Progreso} & \textbf{Fotogramas (éxitos)} \\
+\midrule
+Determinista & Inicial & 3 & 100\,\% & 100\,\% & 2029 \\
+ & Optimizada & 3 & 100\,\% & 100\,\% & \textbf{1962} \\
+\midrule
+Estocástica & Inicial & 100 & 80\,\% (71--87) & 93.2\,\% & 2017 ± 25 \\
+ & Optimizada & 100 & \textbf{89\,\%} (81--94) & \textbf{96.8\,\%} & \textbf{1966 ± 44} \\
+\midrule
+Salto de 4 & Inicial & 50 & 0\,\% (0--7) & 56.1\,\% & --- \\
+ & Optimizada & 50 & \textbf{100\,\%} (93--100) & \textbf{100\,\%} & \textbf{1876 ± 23} \\
+\bottomrule
+\end{tabular}
+\caption{Resultados en el conjunto de prueba. Las tres repeticiones deterministas fueron idénticas.}
+\label{tab:resultados}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{comparacion_configuraciones.png}
+\caption{Comparación de configuraciones: finalización con IC al 95\,\%, progreso medio y duración de los intentos exitosos.}
+\label{fig:comparacion}
+\end{figure}
+
+En la condición estocástica, la optimizada sube la finalización de 80\,\% a 89\,\%, pero con 100 episodios la diferencia \textbf{no es estadísticamente significativa} (Fisher, $p = 0.12$; los intervalos se traslapan). Sí son significativas la reducción de la duración (Mann-Whitney, $p < 10^{-15}$) y la diferencia con salto de cuatro fotogramas (0/50 frente a 50/50, $p < 10^{-28}$). Esta última es la más relevante para la competencia: con salto de fotogramas el agente decide cada cuatro fotogramas, así que un salto puede empezar hasta cuatro fotogramas tarde. Los saltos cortos y tardíos de la configuración inicial ya no alcanzan; los largos y anticipados de la optimizada toleran ese retraso. Saltar antes también evita detenerse frente a los tubos, y por eso la optimizada es más rápida.
+
+\textbf{Activación de reglas.} En promedio, cada episodio estocástico de la optimizada decide 13.8 saltos por obstáculo, 7.9 por enemigo y 2.9 por hueco. Frena en el aire 19.2 fotogramas, frente a 6.1 de la inicial: la regla que más cambió su uso es la que evita aterrizar junto a un enemigo. La regla de atasco casi no se activa (0.3 veces por episodio), lo que indica que el agente no se queda detenido.
+
+\textbf{Selección final.} Se eligió la \textbf{configuración optimizada}: completa el nivel en las tres condiciones, es la única que funciona con salto de fotogramas, tiene mayor finalización y progreso, y es más rápida. Se carga con \texttt{crear\_agente()}.
+
+\section{Análisis de errores y limitaciones}
+
+Todos los fallos fueron por contacto con un enemigo: ningún agente cayó en un hueco ni agotó el límite de fotogramas. La Figura~\ref{fig:fallos} ubica los fallos en el mapa del nivel, reconstruido con la RAM solo para el análisis.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{fallos_por_posicion.png}
+\caption{Mapa del Mundo 1-1 con sus zonas (arriba) y posición donde terminan los intentos fallidos (abajo).}
+\label{fig:fallos}
+\end{figure}
+
+\begin{enumerate}[leftmargin=1.5cm, itemsep=2pt]
+  \item \textbf{Goombas en grupo bajo las plataformas altas} ($x \approx 1500$--$1800$ y $2013$). Hay pares de Goombas debajo de bloques que cortan el salto. Si el salto se acorta por un bloque o por una acción pegajosa, Mario cae junto al segundo Goomba sin tiempo para volver a saltar. Explica 16 de los 20 fallos estocásticos de la inicial y todos sus fallos con salto de cuatro fotogramas, y 5 de los 11 de la optimizada.
+  \item \textbf{Par de Goombas tras el último tubo} ($x \approx 2750$). Al bajar del tubo, Mario aterriza frente a dos Goombas que se acercan. Es el fallo principal de la optimizada (6 de 11).
+\end{enumerate}
+
+\textbf{Limitaciones.} (1) La base de reglas es \textbf{reactiva}: no planifica la secuencia de dos saltos que exige un par de enemigos cuando el primer salto no sale como se esperaba. (2) El atlas solo conoce las plantillas del Mundo 1-1; otro nivel exigiría reconstruirlo, aunque el procedimiento es automático. (3) La detección de enemigos falla en los bordes de la pantalla o cuando el enemigo toca a Mario (sensibilidad del 92\,\%). (4) Correr no resultó viable con estas reglas, por lo que el agente tarda unos 1960 fotogramas (32~s), más que un jugador experto. (5) El agente supone observaciones RGB de $240\times256$; si el evaluador entregara imágenes reducidas a escala de grises habría que adaptar la percepción.
+
+\section{Conclusiones y posibles mejoras}
+
+Se desarrolló un agente autónomo que completa el Mundo 1-1 de \textit{Super Mario Bros.} usando solo el fotograma: 100\,\% en la condición determinista, 89\,\% con inicios aleatorios y acciones pegajosas, y 100\,\% con salto de cuatro fotogramas. El agente combina una percepción por plantillas validada contra la RAM (99.9\,\% de celdas correctas), una base de reglas con agenda y máquina de estados, y un algoritmo genético que ajustó once parámetros en unos 67 minutos de CPU, sin GPU. La comparación mostró que el genético no solo afinó lo que ya funcionaba: descubrió una estrategia distinta (saltos largos y anticipados, sin correr) que hizo al agente robusto al salto de fotogramas, una condición en la que la configuración manual fallaba siempre. También mostró los límites de la evidencia: la mejora en la condición estocástica no alcanzó significancia con 100 episodios.
+
+\textbf{Mejoras.} (1) Agregar \textbf{planificación de corto plazo}: simular varias secuencias de salto con el modelo de caída ya medido y elegir la que no choca, para resolver los pares de Goombas. (2) Incluir la presencia de bloques sobre Mario como rasgo, para no saltar bajo ellos. (3) Reglas que dependan de la velocidad, que permitan correr con seguridad y reducir el tiempo. (4) Más episodios por individuo en la evolución, para distinguir mejor configuraciones cercanas.

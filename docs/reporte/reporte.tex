@@ -1,0 +1,226 @@
+% !TEX program = xelatex
+\documentclass[12pt,letterpaper]{article}
+
+% ============================================================
+%                       PAQUETES
+% ============================================================
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setmainlanguage[variant=mexican]{spanish}
+\setmainfont{TeX Gyre Termes}
+\setmonofont{TeX Gyre Cursor}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{setspace}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage{longtable}
+\usepackage{caption}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+
+\graphicspath{{../../resultados/figuras/}}
+\captionsetup{font=small,labelfont=bf}
+
+\onehalfspacing
+\setlength{\headheight}{15pt}
+\setlength{\emergencystretch}{3em}
+\hyphenation{per-cep-ción re-pre-sen-ta-ción o-dó-me-tro con-fi-gu-ra-ción con-fi-gu-ra-cio-nes fo-to-gra-mas}
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{4pt}
+
+% Formato de títulos
+\titleformat{\section}
+  {\normalfont\large\bfseries}{\thesection.}{0.6em}{}
+\titleformat{\subsection}
+  {\normalfont\normalsize\bfseries\itshape}{\thesubsection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{16pt}{6pt}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+
+% Encabezado y pie de página
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancyhead[L]{\small Inteligencia Artificial --- Reporte técnico}
+\fancyhead[R]{\small Mario AI Challenge}
+\fancyfoot[C]{\small\thepage}
+
+% Referencias con sangría francesa (APA)
+\newcommand{\referencia}[1]{%
+  \noindent\hangindent=1cm\hangafter=1 #1\par\vspace{6pt}%
+}
+\newcommand{\param}[1]{\texttt{\small #1}}
+
+\gappto\captionsspanish{\renewcommand{\contentsname}{Índice}}
+\gappto\captionsspanish{\renewcommand{\tablename}{Tabla}}
+\begin{document}
+
+% ============================================================
+%                         PORTADA
+% ============================================================
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{center}
+
+% --- Logotipos institucionales ---
+% Coloca los archivos de los logos en la misma carpeta y quita el % de cada línea.
+\begin{minipage}{0.45\textwidth}
+  \centering
+  % \includegraphics[width=3.2cm]{logo_unam.png}
+\end{minipage}
+\hfill
+\begin{minipage}{0.45\textwidth}
+  \centering
+  % \includegraphics[width=3.2cm]{logo_fes_aragon.png}
+\end{minipage}
+
+\vspace{0.6cm}
+
+{\Large Universidad Nacional Autónoma de México\par}
+{\Large Facultad de Estudios Superiores Aragón\par}
+\vspace{0.3cm}
+{\large Ingeniería en Computación\par}
+
+\vspace{1.6cm}
+
+{\Huge\bfseries INTELIGENCIA ARTIFICIAL\par}
+
+\vspace{0.8cm}
+
+{\LARGE\itshape Proyecto: Mario AI Challenge\par}
+\vspace{0.2cm}
+{\Large\itshape Reporte técnico\par}
+
+\vspace{0.6cm}
+
+{\Large Agente experto con percepción por plantillas y\\ parámetros optimizados por un algoritmo genético\\ para el Mundo 1-1 de \textit{Super Mario Bros.}\par}
+
+\vspace{1.6cm}
+
+\begin{flushleft}
+\Large
+\textbf{Integrante:}\\[2pt]
+\hspace*{1cm}Cuevas Tello Eduardo\\[8pt]
+\textbf{Profesor:} Víctor Manuel Sánchez Sánchez\\[4pt]
+\textbf{Grupo:} 1959 (2027-I)
+\end{flushleft}
+
+\vfill
+
+{\Large Fecha de entrega: 10-12-2026\par}
+
+\end{center}
+\end{titlepage}
+
+% ============================================================
+%                          ÍNDICE
+% ============================================================
+\newpage
+\pagenumbering{roman}
+\tableofcontents
+\newpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\input{cuerpo_metodo}
+\input{cuerpo_resultados}
+
+% ============================================================
+%                       REFERENCIAS
+% ============================================================
+\newpage
+\section*{Referencias}
+\addcontentsline{toc}{section}{Referencias}
+\begingroup\raggedright
+
+\referencia{Eshelman, L. J. y Schaffer, J. D. (1993). Real-coded genetic algorithms and interval-schemata. En L. D. Whitley (Ed.), \textit{Foundations of Genetic Algorithms 2} (pp. 187--202). Morgan Kaufmann.}
+
+\referencia{Goldberg, D. E. (1989). \textit{Genetic algorithms in search, optimization, and machine learning}. Addison-Wesley.}
+
+\referencia{Kauten, C. (2018). \textit{Super Mario Bros for OpenAI Gym} [Software]. GitHub. \url{https://github.com/Kautenja/gym-super-mario-bros}}
+
+\referencia{Machado, M. C., Bellemare, M. G., Talvitie, E., Veness, J., Hausknecht, M. y Bowling, M. (2018). Revisiting the Arcade Learning Environment: Evaluation protocols and open problems for general agents. \textit{Journal of Artificial Intelligence Research, 61}, 523--562. \url{https://doi.org/10.1613/jair.5699}}
+
+\referencia{Mnih, V., Kavukcuoglu, K., Silver, D., Rusu, A. A., Veness, J., Bellemare, M. G., et al. (2015). Human-level control through deep reinforcement learning. \textit{Nature, 518}(7540), 529--533. \url{https://doi.org/10.1038/nature14236}}
+
+\referencia{Russell, S. y Norvig, P. (2021). \textit{Artificial intelligence: A modern approach} (4th ed.). Pearson.}
+
+\referencia{Togelius, J., Karakovskiy, S. y Baumgarten, R. (2010). The 2009 Mario AI Competition. En \textit{IEEE Congress on Evolutionary Computation} (pp. 1--8). IEEE. \url{https://doi.org/10.1109/CEC.2010.5586133}}
+
+\referencia{Wilson, E. B. (1927). Probable inference, the law of succession, and statistical inference. \textit{Journal of the American Statistical Association, 22}(158), 209--212.}
+
+\endgroup
+
+% ============================================================
+%                         ANEXOS
+% ============================================================
+\newpage
+\section*{Anexos}
+\addcontentsline{toc}{section}{Anexos}
+
+\subsection*{Anexo A. Parámetros de las configuraciones}
+\addcontentsline{toc}{subsection}{Anexo A. Parámetros de las configuraciones}
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.12}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{L{3.9cm} L{5.4cm} C{1.3cm} C{1.4cm} C{1.9cm}}
+\toprule
+\textbf{Gen} & \textbf{Significado} & \textbf{Rango} & \textbf{Inicial} & \textbf{Optimizada} \\
+\midrule
+\param{t\_enemigo} & TTC para saltar un enemigo (fotogramas) & 2--40 & 16 & 15.5 \\
+\param{alto\_enemigo} & $|\Delta y|$ máximo de amenaza (px) & 8--48 & 24 & 17.9 \\
+\param{salto\_enemigo} & impulso al saltar un enemigo (fotogramas) & 1--30 & 10 & 20 \\
+\param{t\_hueco} & anticipación ante un hueco (fotogramas) & 0--20 & 4 & 5.5 \\
+\param{salto\_hueco} & impulso para cruzar un hueco & 6--36 & 20 & 23 \\
+\param{t\_obstaculo} & anticipación ante un obstáculo & 0--30 & 8 & 29.9 \\
+\param{salto\_base} & impulso base ante un obstáculo & 1--20 & 2 & 19 \\
+\param{salto\_por\_altura} & impulso adicional por tile de altura & 0--10 & 5 & 9 \\
+\param{margen\_aterrizaje} & separación mínima al aterrizar (px) & 0--48 & 16 & 42.8 \\
+\param{paciencia} & fotogramas sin avanzar antes de atasco & 6--60 & 24 & 16 \\
+\param{correr} & mantener B & 0/1 & 0 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Anexo B. Repositorio, reproducción e interfaz}
+\addcontentsline{toc}{subsection}{Anexo B. Repositorio, reproducción e interfaz}
+
+El código, los parámetros, el atlas, los resultados y el notebook están en \url{https://github.com/cuevasedu04/marioAIChallenge}. La ROM del juego no se distribuye en el repositorio: la incluye el paquete \texttt{gym-super-mario-bros}.
+
+{\footnotesize
+\begin{verbatim}
+pip install -r requirements.txt
+python -m herramientas.construir_atlas      # atlas de plantillas (~10 min)
+python -m herramientas.validar_percepcion
+python -m experimentos.evolucionar          # algoritmo genético (~70 min)
+python -m experimentos.evaluar              # protocolo de prueba (~20 min)
+python -m experimentos.graficas
+python -m competencia.evaluador_referencia --intentos 1 --ver
+\end{verbatim}
+}
+
+Uso desde el evaluador de la competencia:
+
+{\footnotesize
+\begin{verbatim}
+from competencia.agente_competencia import crear_agente
+agente = crear_agente()               # fotogramas_por_accion=k si hay salto
+agente.reset()
+accion = agente.act(observacion)      # RGB 240x256x3 -> SIMPLE_MOVEMENT
+agente.close()
+\end{verbatim}
+}
+
+
+\end{document}

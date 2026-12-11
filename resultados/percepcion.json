@@ -1,0 +1,16 @@
+{
+  "fotogramas": 152,
+  "exactitud_fase": 1.0,
+  "exactitud_celdas_solidas": 0.9993204577968526,
+  "celdas_evaluadas": 27960,
+  "celdas_fondo_marcadas_sprite": 16,
+  "mario_detectado": 0.993421052631579,
+  "mario_error_x_medio_px": 0.1986754966887417,
+  "enemigos_verdaderos_positivos": 171,
+  "enemigos_falsos_negativos": 14,
+  "enemigos_falsos_positivos": 10,
+  "enemigos_sensibilidad": 0.9243243243243243,
+  "enemigos_cajas_totales": 136,
+  "enemigos_precision": 0.9264705882352942,
+  "tiempo_medio_ms": 2.2673265262279814
+}
